@@ -11,7 +11,7 @@ val supabaseKey = providers.gradleProperty("SUPABASE_PUBLISHABLE_KEY").orElse(pr
 
 android {
     namespace = "app.nexora.messenger"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.nexora.messenger"
