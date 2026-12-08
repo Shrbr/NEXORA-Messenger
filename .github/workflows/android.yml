@@ -1,0 +1,73 @@
+name: NEXORA Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+      - 'scripts/apply_branding.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexora-android-debug
+  cancel-in-progress: true
+
+jobs:
+  build-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout NEXORA build scripts
+        uses: actions/checkout@v4
+        with:
+          path: branding
+          persist-credentials: false
+
+      - name: Checkout upstream Android source and submodules
+        uses: actions/checkout@v4
+        with:
+          repository: DrKLO/Telegram
+          ref: master
+          path: source
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Apply NEXORA branding
+        run: python3 branding/scripts/apply_branding.py
+
+      - name: Configure Gradle memory
+        working-directory: source
+        run: |
+          sed -i 's/-Xmx8g/-Xmx5g/' gradle.properties
+          chmod +x gradlew
+
+      - name: Build debug APK
+        working-directory: source
+        env:
+          GRADLE_OPTS: -Xmx5g -Dfile.encoding=UTF-8
+        run: ./gradlew --no-daemon :TMessagesProj_App:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-debug-apk
+          path: source/TMessagesProj_App/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
