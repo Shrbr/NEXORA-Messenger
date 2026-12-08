@@ -16,10 +16,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.auth.providers.Email
-import io.github.jan.supabase.auth.signInWith
-import io.github.jan.supabase.auth.signUpWith
-
+import import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.builtin.Email
 private val supabase by lazy {
     createSupabaseClient(
         supabaseUrl = BuildConfig.SUPABASE_URL,
